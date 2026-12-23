@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - '1.19.2/**'
-      - 'claude/project-thread-k0v8sr' # TEMP
     paths-ignore:
       - '**.md'
   workflow_dispatch:
