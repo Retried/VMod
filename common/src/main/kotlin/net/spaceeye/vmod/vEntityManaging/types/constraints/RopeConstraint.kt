@@ -61,6 +61,8 @@ class RopeConstraint(): TwoShipsMConstraint(), VEAutoSerializable {
          )
     }
 
+    override val remakesJointsOnScale: Boolean get() = true
+
     override fun iOnScaleBy(level: ServerLevel, scaleBy: Double, scalingCenter: Vector3d) {
         ropeLength *= scaleBy.toFloat()
         onDeleteVEntity(level)

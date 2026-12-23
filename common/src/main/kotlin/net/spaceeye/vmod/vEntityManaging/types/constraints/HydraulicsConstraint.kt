@@ -120,6 +120,8 @@ class HydraulicsConstraint(): TwoShipsMConstraint(), VEAutoSerializable, Tickabl
         )
     }
 
+    override val remakesJointsOnScale: Boolean get() = true
+
     override fun iOnScaleBy(level: ServerLevel, scaleBy: Double, scalingCenter: Vector3d) {
         val scaleBy = scaleBy.toFloat()
         minLength *= scaleBy
@@ -131,6 +133,10 @@ class HydraulicsConstraint(): TwoShipsMConstraint(), VEAutoSerializable, Tickabl
         sDir2.divAssign(scaleBy)
 
         lastExtended = -1.0f
+
+        // physTick only updates joints while hydraulics are moving, so idle ones have to be made again
+        releaseJointsBeforeScaling(level)
+        iOnMakeVEntity(level)
     }
 
     var wasDeleted = false

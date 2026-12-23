@@ -106,6 +106,16 @@ abstract class TwoShipsMConstraint(): ExtendableVEntity(), VSJointUser {
      */
     override fun iOnDeleteVEntity(level: ServerLevel) {
         cIDs.forEach { level.gtpa.removeJoint(it) }
+        cIDs.clear()
+    }
+
+    /** true if [iOnScaleBy] makes all joints again */
+    protected open val remakesJointsOnScale: Boolean get() = false
+
+    fun releaseJointsBeforeScaling(level: ServerLevel) {
+        if (!remakesJointsOnScale) { return }
+        cIDs.forEach { level.gtpa.removeJoint(it) }
+        cIDs.clear()
     }
 
     class HelperFn(val cIDs: MutableList<VSJointId>, val checkValid: ((VSJoint, PhysLevel) -> Boolean)? = null) {

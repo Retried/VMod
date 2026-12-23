@@ -109,10 +109,18 @@ class ConnectionConstraint(): TwoShipsMConstraint(), VEAutoSerializable, IMotor 
         )
     }
 
+    override val remakesJointsOnScale: Boolean get() = true
+
     override fun iOnScaleBy(level: ServerLevel, scaleBy: Double, scalingCenter: Vector3d) {
         distance *= scaleBy.toFloat()
-        onDeleteVEntity(level)
-        onMakeVEntity(level)
+
+        // directions are in ship space, so they have to counteract the new scale of the ship
+        sDir1.divAssign(scaleBy)
+        sDir2.divAssign(scaleBy)
+
+        // not onDeleteVEntity, because that also stops this VEntity and its extensions from ticking
+        releaseJointsBeforeScaling(level)
+        iOnMakeVEntity(level)
     }
 
     override fun iOnMakeVEntity(level: ServerLevel) = withFutures {

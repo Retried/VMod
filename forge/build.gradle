@@ -41,6 +41,19 @@ loom {
     }
 }
 
+// Our own 1.19.2 build of Valkyrien Skies 2, straight from its GitHub releases. Not an ivy repository on github.com,
+// because Gradle asks for files with HEAD first, and the signed links GitHub redirects to can refuse that.
+def vs2Dir = new File(rootDir, ".gradle/vs2")
+def vs2File = new File(vs2Dir, "valkyrienskies-119-${vs2_version}.jar")
+if (!vs2File.isFile()) {
+    vs2Dir.mkdirs()
+    def url = "https://github.com/Retried/Valkyrien-Skies-2/releases/download/${rootProject.minecraft_version}-${vs2_version}/${vs2File.name}"
+    logger.lifecycle("Downloading ${url}")
+    def part = new File(vs2Dir, "${vs2File.name}.part")
+    new URL(url).withInputStream { input -> part.withOutputStream { it << input } }
+    if (!part.renameTo(vs2File)) { throw new GradleException("Could not create ${vs2File}") }
+}
+
 repositories {
     mavenCentral()
     exclusiveContent {
@@ -51,15 +64,12 @@ repositories {
         forRepository { maven { url = "https://repo.essential.gg/repository/maven-public" } }
         filter { includeGroup("gg.essential") }
     }
-    // Our own 1.19.2 build of Valkyrien Skies 2, straight from its GitHub releases
     exclusiveContent {
         forRepository {
             ivy {
-                name = "RetriedGitHubReleases"
-                url = "https://github.com/Retried"
-                patternLayout {
-                    artifact "Valkyrien-Skies-2/releases/download/${rootProject.minecraft_version}-[revision]/[module]-[revision].[ext]"
-                }
+                name = "DownloadedVS2"
+                url = vs2Dir.toURI()
+                patternLayout { artifact "[module]-[revision].[ext]" }
                 metadataSources { artifact() }
             }
         }

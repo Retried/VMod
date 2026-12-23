@@ -1,3 +1,8 @@
+# 1.9.1 for 1.19.2
+* Backported to Minecraft 1.19.2, Forge 43.5.2 and VS 2.4.12
+* Fixed connected ships being launched away when scaled together
+* Removed the experimental ship highlighting, it had no effect with this VS version
+
 # 1.9.1
 * Probably broke something
 * Fixed misspelling in command /vmod schem save-to-server

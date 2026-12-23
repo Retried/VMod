@@ -1,8 +1,10 @@
 package net.spaceeye.vmod.utils.vs
 
 import net.minecraft.server.level.ServerLevel
+import net.spaceeye.vmod.events.SessionEvents
 import net.spaceeye.vmod.vEntityManaging.getVEntity
 import net.spaceeye.vmod.utils.Vector3d
+import net.spaceeye.vmod.vEntityManaging.util.TwoShipsMConstraint
 import org.joml.Quaterniond
 import org.joml.Quaterniondc
 import org.valkyrienskies.core.api.VsBeta
@@ -11,6 +13,8 @@ import org.valkyrienskies.core.api.ships.ServerShip
 import org.valkyrienskies.core.api.world.properties.DimensionId
 import org.valkyrienskies.core.impl.game.ShipTeleportDataImpl
 import org.valkyrienskies.mod.common.shipObjectWorld
+
+private const val TICKS_BEFORE_SCALING_VENTITIES = 5
 
 fun getMinScale(level: ServerLevel, traversedData: TraversedData): Double {
     return traversedData.traversedShipIds.mapNotNull {
@@ -40,6 +44,12 @@ fun teleportShipWithConnected(
         this.scaling (org.joml.Vector3d(1.0, 1.0, 1.0).mul(Vector3d(mainShip.transform.shipToWorldScaling).avg() * scaleBy))
     }
 
+    // Joints are changed on the next physics step, but ships are moved later than that. A joint that already has its new
+    // length while ships are still in their old places (or the other way around) launches ships with an enormous force
+    if (scaleBy != 1.0) {
+        traversed.traversedVEntityIds.forEach { (level.getVEntity(it) as? TwoShipsMConstraint)?.releaseJointsBeforeScaling(level) }
+    }
+
     traversed.traversedShipIds.forEach {
         if (it == mainShip.id) { return@forEach }
 
@@ -66,5 +76,13 @@ fun teleportShipWithConnected(
         )
     )
 
-    if (scaleBy != 1.0) { traversed.traversedVEntityIds.forEach { level.getVEntity(it)?.onScaleBy(level, scaleBy, Vector3d(mainShip.transform.positionInWorld)) } }
+    if (scaleBy != 1.0) {
+        val scalingCenter = Vector3d(mainShip.transform.positionInWorld)
+        var ticksLeft = TICKS_BEFORE_SCALING_VENTITIES
+        SessionEvents.serverOnTick.on { _, unsubscribe ->
+            if (ticksLeft-- > 0) { return@on }
+            unsubscribe()
+            traversed.traversedVEntityIds.forEach { level.getVEntity(it)?.onScaleBy(level, scaleBy, scalingCenter) }
+        }
+    }
 }
