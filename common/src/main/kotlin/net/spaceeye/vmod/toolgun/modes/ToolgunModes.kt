@@ -30,7 +30,6 @@ object ToolgunModes: Registry<BaseMode>() {
         if (Platform.isDevelopmentEnvironment()) {
             register(TestMode::class)
             register(FunnyMode::class)
-            register(BodyMakerMode::class)
             register(IdkMode::class)
         }
 

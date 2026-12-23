@@ -8,11 +8,11 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.valkyrienskies.core.impl.shadow.FZ;
+import org.valkyrienskies.core.impl.shadow.FU;
 import org.valkyrienskies.core.internal.joints.VSJoint;
 
 //TODO this
-@Mixin(FZ.class)
+@Mixin(FU.class)
 public abstract class PhysLevelImpl {
     @Shadow public abstract VSJoint getJointById(int par1);
 

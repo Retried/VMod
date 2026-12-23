@@ -19,8 +19,8 @@ import net.spaceeye.vmod.utils.ServerClosable
 import net.spaceeye.vmod.utils.Vector3d
 import net.spaceeye.vmod.utils.vs.traverseGetConnectedShips
 import org.joml.Quaterniond
-import org.valkyrienskies.core.api.bodies.PhysVsBody
-import org.valkyrienskies.core.api.bodies.ServerVsBody
+import org.valkyrienskies.core.api.ships.PhysShip
+import org.valkyrienskies.core.api.ships.ServerShip
 import org.valkyrienskies.core.api.ships.properties.ShipId
 import org.valkyrienskies.core.api.util.PhysTickOnly
 import org.valkyrienskies.core.api.world.PhysLevel
@@ -131,9 +131,9 @@ object ServerPhysgunState: ServerClosable() {
                 val dir = Vector3d(player.lookAngle).snormalize()
                 val pos = Vector3d(player.eyePosition)
 
-                val result = RaycastFunctions.fromPhysRaycast(player.uuid) ?: RaycastFunctions.raycast(player.level(), RaycastFunctions.Source(dir, pos))
+                val result = RaycastFunctions.fromPhysRaycast(player.uuid) ?: RaycastFunctions.raycast(player.level, RaycastFunctions.Source(dir, pos))
 
-                (result.body as? ServerVsBody)?.isStatic = false
+                (result.body as? ServerShip)?.isStatic = false
 
                 return@regC2S
             }
@@ -155,8 +155,8 @@ object ServerPhysgunState: ServerClosable() {
                 return@regC2S
             }
             active.add(player.uuid)
-            val level = state.serverPlayer!!.level() as ServerLevel
-            val body = level.shipObjectWorld.allBodies.getById(state.mainShipId) ?: return@regC2S
+            val level = state.serverPlayer!!.level as ServerLevel
+            val body = level.shipObjectWorld.allShips.getById(state.mainShipId) ?: return@regC2S
 
             if (state.freezeSelected) {
                 body.isStatic = true
@@ -167,7 +167,7 @@ object ServerPhysgunState: ServerClosable() {
 
             if (state.freezeAll) {
                 traverseGetConnectedShips(body.id).traversedShipIds.forEach { id ->
-                    (level.shipObjectWorld.allBodies.getById(id) ?: return@forEach).isStatic = true
+                    (level.shipObjectWorld.allShips.getById(id) ?: return@forEach).isStatic = true
                 }
                 state.mainShipId = -1
                 state.caughtShipIds.clear()
@@ -176,7 +176,7 @@ object ServerPhysgunState: ServerClosable() {
 
             if (state.unfreezeAllOrOne) {
                 traverseGetConnectedShips(body.id).traversedShipIds.forEach { id ->
-                    (level.shipObjectWorld.allBodies.getById(id) ?: return@forEach).isStatic = false
+                    (level.shipObjectWorld.allShips.getById(id) ?: return@forEach).isStatic = false
                 }
                 return@regC2S
             }
@@ -195,7 +195,7 @@ object ServerPhysgunState: ServerClosable() {
     }
 
     @PhysTickOnly
-    fun physTick(state: PlayerPhysgunState, physShip: PhysVsBody, physLevel: PhysLevel) {
+    fun physTick(state: PlayerPhysgunState, physShip: PhysShip, physLevel: PhysLevel) {
         if (!state.lock.tryLock()) return
 
         if (state.mainShipId == -1L) {
@@ -206,7 +206,7 @@ object ServerPhysgunState: ServerClosable() {
 
         // Compute offsets once on the first tick (e.g. after a fresh grab or server restart)
         if (state.shipOffsets.isEmpty() || !state.shipOffsets.containsKey(state.mainShipId)) {
-            val mainBody = physLevel.getBodyById(state.mainShipId)
+            val mainBody = physLevel.getShipById(state.mainShipId)
             if (mainBody == null) {
                 state.lock.unlock()
                 return
@@ -222,7 +222,7 @@ object ServerPhysgunState: ServerClosable() {
         allShipIds.add(state.mainShipId)
 
         for (shipId in allShipIds) {
-            val body = physLevel.getBodyById(shipId) ?: continue
+            val body = physLevel.getShipById(shipId) ?: continue
             val offset = state.shipOffsets[shipId] ?: continue
 
             // ===== 1. Target pose for this ship =====
@@ -237,7 +237,7 @@ object ServerPhysgunState: ServerClosable() {
             val currentVel = Vector3d(body.velocity)
 
             val posError = targetPos - currentPos
-            val force = (posError * state.pConst - currentVel * state.dConst) * body.inertiaData.mass
+            val force = (posError * state.pConst - currentVel * state.dConst) * body.mass
             body.applyWorldForce(force.toJomlVector3d())
 
             // ===== 3. Rotation PD =====
@@ -264,7 +264,7 @@ object ServerPhysgunState: ServerClosable() {
             body.kinematics.rotation.transformInverse(targetOmega.toJomlVector3d(), localOmega)
 
             val localTorque = JVector3d()
-            body.inertiaData.inertiaTensor.transform(localOmega, localTorque)
+            body.momentOfInertia.transform(localOmega, localTorque)
 
             val worldTorque = JVector3d()
             body.kinematics.rotation.transform(localTorque, worldTorque)
@@ -276,7 +276,7 @@ object ServerPhysgunState: ServerClosable() {
     }
 
     /** Call once when the grab starts. Populates [PlayerPhysgunState.shipOffsets] for the main ship and every caught body. */
-    fun computeOffsets(state: PlayerPhysgunState, mainBody: PhysVsBody, caughtShipIds: List<ShipId>, level: PhysLevel) {
+    fun computeOffsets(state: PlayerPhysgunState, mainBody: PhysShip, caughtShipIds: List<ShipId>, level: PhysLevel) {
         val mainTransform = mainBody.kinematics.transform
         val refPos = JVector3d()
         mainTransform.toWorld.transformPosition(state.fromPos.x, state.fromPos.y, state.fromPos.z, refPos)
@@ -291,7 +291,7 @@ object ServerPhysgunState: ServerClosable() {
         }
 
         for (shipId in allIds) {
-            val ship = level.getBodyById(shipId) ?: continue
+            val ship = level.getShipById(shipId) ?: continue
             val shipTransform = ship.kinematics.transform
 
             // Offset from grab-point to ship center, in grab-frame local space
@@ -310,7 +310,7 @@ object ServerPhysgunState: ServerClosable() {
         vsApi.physTickEvent.on { val level = it.world
             val keys = physTickState.keys
             for (id in keys) {
-                val ship = level.getBodyById(id) ?: continue
+                val ship = level.getShipById(id) ?: continue
                 val state = physTickState[id] ?: continue
                 physTick(state, ship, level)
             }
@@ -394,7 +394,7 @@ object ServerPhysgunState: ServerClosable() {
                 state.playerPos = pos
                 state.playerDir = dir
 
-                val result = RaycastFunctions.fromPhysRaycast(player.uuid) ?: RaycastFunctions.raycast(player.level(), RaycastFunctions.Source(dir, pos))
+                val result = RaycastFunctions.fromPhysRaycast(player.uuid) ?: RaycastFunctions.raycast(player.level, RaycastFunctions.Source(dir, pos))
 
                 val pageId = ReservedRenderingPages.TimedRenderingObjects
                 if (state.rID == -1) {
@@ -413,7 +413,7 @@ object ServerPhysgunState: ServerClosable() {
                 state.shipOffsets.clear()
                 state.playerLastRot = playerRotToQuat(player.xRot.toDouble(), player.yRot.toDouble())
 
-                val body = server.shipObjectWorld.allBodies.getById(state.mainShipId) ?: return@forEach
+                val body = server.shipObjectWorld.allShips.getById(state.mainShipId) ?: return@forEach
                 body.isStatic = false
 
                 val traversedIds = traverseGetConnectedShips(body.id).traversedShipIds

@@ -72,7 +72,7 @@ import kotlin.io.path.notExists
 import kotlin.math.max
 
 typealias MCS = CommandContext<CommandSourceStack>
-typealias MCSN = CommandContext<CommandSourceStack>
+typealias MCSN = CommandContext<CommandSourceStack?>
 
 object VMCommands {
     private fun lt(name: String) = LiteralArgumentBuilder.literal<CommandSourceStack>(name)

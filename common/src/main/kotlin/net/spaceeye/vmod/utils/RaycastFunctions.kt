@@ -26,7 +26,6 @@ import net.spaceeye.vmod.events.PersistentEvents
 import net.spaceeye.vmod.utils.vs.*
 import org.joml.primitives.AABBd
 import org.joml.primitives.AABBdc
-import org.valkyrienskies.core.api.bodies.VsBody
 import org.valkyrienskies.core.api.ships.ClientShip
 import org.valkyrienskies.core.api.ships.properties.ShipId
 import org.valkyrienskies.mod.api.vsApi
@@ -55,11 +54,11 @@ object RaycastFunctions {
     init {
         PersistentEvents.serverOnTick.on { (server), _ ->
             server.playerList.players.forEach { player ->
-                val existing = raycastQueries.getOrPut(player.level().dimensionId) {ConcurrentHashMap()}[player.uuid]
+                val existing = raycastQueries.getOrPut(player.level.dimensionId) {ConcurrentHashMap()}[player.uuid]
                 if (existing != null) {
                     existing.first = PhysRaycastQuery(player.eyePosition.toJOML(), player.lookAngle.toJOML(), 100.0)
                 } else {
-                    raycastQueries.getOrPut(player.level().dimensionId) {ConcurrentHashMap()}[player.uuid] = MPair(PhysRaycastQuery(player.eyePosition.toJOML(), player.lookAngle.toJOML(), 100.0), null)
+                    raycastQueries.getOrPut(player.level.dimensionId) {ConcurrentHashMap()}[player.uuid] = MPair(PhysRaycastQuery(player.eyePosition.toJOML(), player.lookAngle.toJOML(), 100.0), null)
                 }
             }
         }
@@ -87,7 +86,7 @@ object RaycastFunctions {
                 val globalNormal = Vector3d(result.hitBody.kinematics.toModel.transformDirection(result.hitNormal, JVector3d()))
 
                 //TODO this is sus as fuck (server tick fn call from phys tick) but who cares
-                mpair.second = RaycastResult(airState, pos, dir, bpos, hitPos, gHitPos, hitPos, gHitPos, hitPos, gHitPos, null, worldNormal, globalNormal, null, vsApi.getServerShipWorld()!!.allBodies.getById(result.hitBody.id), result.hitBody.id)
+                mpair.second = RaycastResult(airState, pos, dir, bpos, hitPos, gHitPos, hitPos, gHitPos, hitPos, gHitPos, null, worldNormal, globalNormal, null, vsApi.getServerShipWorld()!!.allShips.getById(result.hitBody.id), result.hitBody.id)
             }
         }
         }
@@ -113,7 +112,7 @@ object RaycastFunctions {
         var worldNormalDirection: Vector3d?,
         var globalNormalDirection: Vector3d?,
         var ship: Ship?,
-        var body: VsBody?,
+        var body: Ship?,
         var shipId: ShipId
     )
 
@@ -253,7 +252,7 @@ object RaycastFunctions {
             worldCenteredFaceHitPos = posShipToWorld(ship, worldCenteredFaceHitPos, null)
         }
 
-        return RaycastResult(state, source.origin, unitLookVec, clipResult.blockPos, worldHitPos, globalHitPos, worldCenteredHitPos, globalCenteredHitPos, worldCenteredFaceHitPos, globalCenteredFaceHitPos, normal, normalDirection, globalNormalDirection, ship, ship?.body(), ship?.id ?: -1)
+        return RaycastResult(state, source.origin, unitLookVec, clipResult.blockPos, worldHitPos, globalHitPos, worldCenteredHitPos, globalCenteredHitPos, worldCenteredFaceHitPos, globalCenteredFaceHitPos, normal, normalDirection, globalNormalDirection, ship, ship, ship?.id ?: -1)
     }
 
     fun Level.clipIncludeShips(

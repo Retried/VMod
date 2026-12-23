@@ -41,6 +41,7 @@ class Vector3d(x:Number, y:Number, z:Number) {
     constructor(o: Vector3ic): this(o.x(), o.y(), o.z())
     constructor(o: JVector3d): this(o.x, o.y, o.z)
     constructor(o: JVector3f): this(o.x, o.y, o.z)
+    constructor(o: com.mojang.math.Vector3f): this(o.x(), o.y(), o.z())
     constructor(o: JVector3dc): this(o.x(), o.y(), o.z())
     constructor(o: BlockPos): this(o.x, o.y, o.z)
     constructor(o: MCVec3): this(o.x, o.y, o.z)

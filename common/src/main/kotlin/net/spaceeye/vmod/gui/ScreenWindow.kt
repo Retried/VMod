@@ -12,7 +12,6 @@ import gg.essential.elementa.dsl.*
 import gg.essential.elementa.constraints.*
 import net.spaceeye.vmod.ELOG
 import net.spaceeye.vmod.PlatformUtils
-import net.minecraft.client.gui.GuiGraphics
 import net.spaceeye.vmod.gui.additions.ErrorAddition
 import net.spaceeye.vmod.gui.additions.ErrorAdditionNetworking
 import net.spaceeye.vmod.toolgun.ToolgunInstance
@@ -57,8 +56,8 @@ object ScreenWindow: WindowScreen(ElementaVersion.V8, drawDefaultBackground = fa
         height = 100.percent()
     } childOf window
 
-    fun onRenderHUD(stack: GuiGraphics, delta: Float) {
-        linearExtensions.forEach { it.onRenderHUD(stack.pose(), delta) }
+    private fun renderHUD(stack: PoseStack, delta: Float) {
+        linearExtensions.forEach { it.onRenderHUD(stack, delta) }
 
         PlatformUtils.renderScreen(this, stack, 0, 0, delta)
     }
@@ -85,7 +84,7 @@ object ScreenWindow: WindowScreen(ElementaVersion.V8, drawDefaultBackground = fa
     }
 
     @JvmStatic fun onRenderHUD(stack: PoseStack, delta: Float) {
-        try { (screen ?: initScreen()).onRenderHUD(stack, delta)
+        try { (screen ?: initScreen()).renderHUD(stack, delta)
         } catch (e: Exception) { ELOG("HUD rendering failed\n${e.stackTraceToString()}")
         } catch (e: Error) { ELOG("HUD rendering failed\n${e.stackTraceToString()}") }
     }

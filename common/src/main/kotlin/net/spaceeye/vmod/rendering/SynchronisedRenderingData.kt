@@ -6,7 +6,7 @@ import dev.architectury.event.events.common.TickEvent
 import dev.architectury.networking.NetworkManager
 import dev.architectury.utils.EnvExecutor
 import io.netty.buffer.Unpooled
-import net.fabricmc.api.EnvType
+import dev.architectury.utils.Env
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.server.level.ServerPlayer
 import net.spaceeye.vmod.MOD_ID
@@ -44,7 +44,7 @@ class ClientSynchronisedRenderingData(streamName: String = "rendering_data"):
 
     init {
         addCustomClientClosable { clear() }
-        EnvExecutor.runInEnv(EnvType.CLIENT) {
+        EnvExecutor.runInEnv(Env.CLIENT) {
             Runnable {
                 ClientTickEvent.CLIENT_PRE.register {
                     synchronizationTick()
@@ -196,7 +196,7 @@ private object SynchronisedRenderingData {
     }
 
     private fun makeClientEvents() {
-        EnvExecutor.runInEnv(EnvType.CLIENT) { Runnable {
+        EnvExecutor.runInEnv(Env.CLIENT) { Runnable {
             //TODO could be abused to get info on ships not in player's FOV
             vsApi.shipLoadEventClient.on { event -> val ship = event.ship
                 clientSynchronisedData.subscribeToPageUpdates(ship.id)
@@ -212,12 +212,6 @@ private object SynchronisedRenderingData {
                 clientSynchronisedData.unsubscribeFromPageUpdates(id)
             }
 
-            AVSEvents.clientBodyLoad.on { data, _ ->
-                clientSynchronisedData.subscribeToPageUpdates(data.id)
-            }
-            AVSEvents.clientBodyUnload.on { id, _ ->
-                clientSynchronisedData.unsubscribeFromPageUpdates(id)
-            }
         }}
     }
 

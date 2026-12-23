@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.block.model.ItemTransforms
 import net.minecraft.client.resources.model.BakedModel
 import net.minecraft.util.RandomSource
-import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.state.BlockState
@@ -75,7 +74,7 @@ internal object RenderingStuff {
 
             RenderShape.ENTITYBLOCK_ANIMATED ->
                 (blockRenderer as BlockRenderDispatcherAccessor).blockEntityRenderer
-                    .renderByItem(ItemStack(state.block), ItemDisplayContext.NONE, poseStack, bufferSource, packedLight, packedOverlay)
+                    .renderByItem(ItemStack(state.block), ItemTransforms.TransformType.NONE, poseStack, bufferSource, packedLight, packedOverlay)
 
             RenderShape.INVISIBLE -> {}
         }
@@ -117,7 +116,7 @@ private fun renderShipObjects(poseStack: PoseStack, camera: Camera, renderBlockR
     //TODO why tf does try wrap everything and not individual objects
     try {
     val data = RenderingData.client.getData()
-    val ids = (level.shipObjectWorld as ShipObjectClientWorld).allBodies.map { it.id }.toMutableList()
+    val ids = (level.shipObjectWorld as ShipObjectClientWorld).allShips.map { it.id }.toMutableList()
     ids.addAll((level.shipObjectWorld as ShipObjectClientWorld).physicsEntities.map { it.key })
     for (id in ids) {
         for ((_, render) in data[id] ?: continue) {

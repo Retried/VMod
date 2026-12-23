@@ -36,7 +36,7 @@ object VModForgeClient {
     @JvmStatic
     fun registerShaders(event: RegisterShadersEvent) {
         for (state in RenderTypes.states) {
-            event.registerShader(ShaderInstance(event.resourceProvider, ResourceLocation(MOD_ID, state.name), RenderTypes.VERTEX_FORMAT), state.shaderSetter)
+            event.registerShader(ShaderInstance(event.resourceManager, ResourceLocation(MOD_ID, state.name), RenderTypes.VERTEX_FORMAT), state.shaderSetter)
         }
     }
 }

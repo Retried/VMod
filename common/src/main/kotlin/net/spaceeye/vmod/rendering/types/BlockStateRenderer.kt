@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.GameRenderer
 import net.minecraft.client.renderer.LightTexture
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.texture.OverlayTexture
-import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.Registry
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtUtils
 import net.minecraft.network.FriendlyByteBuf
@@ -21,6 +21,7 @@ import net.spaceeye.vmod.reflectable.ByteSerializableItem.get
 import net.spaceeye.vmod.reflectable.ReflectableObject
 import net.spaceeye.vmod.rendering.RenderingStuff
 import net.spaceeye.vmod.utils.Vector3d
+import net.spaceeye.vmod.utils.toMojang
 import net.spaceeye.vmod.utils.vs.posShipToWorldRender
 import net.spaceeye.vmod.utils.vs.updatePosition
 import org.joml.Quaterniond
@@ -44,8 +45,7 @@ class BlockStateRenderer(): BlockRenderer(), ReflectableObject, PositionDependen
         var color: Color by get(i++, Color(255, 255, 255))
         var fullbright: Boolean by get(i++, false, true) { ClientLimits.instance.lightingMode.get(it) }
         var stateTag: CompoundTag by get(i++, CompoundTag()).setSetWrapper { old, new ->
-            val lookup = BuiltInRegistries.BLOCK.asLookup()
-            inst.state = try { NbtUtils.readBlockState(lookup, new) } catch (e: Exception) { null }
+            inst.state = try { NbtUtils.readBlockState(new) } catch (e: Exception) { null }
             new
         }
     }
@@ -128,7 +128,7 @@ class BlockStateRenderer(): BlockRenderer(), ReflectableObject, PositionDependen
             Quaterniond()
                 .mul(ship?.renderTransform?.shipToWorldRotation ?: Quaterniond())
                 .mul(rot)
-                .toFloat()
+                .toMojang()
         )
 
         poseStack.scale(scale, scale, scale)

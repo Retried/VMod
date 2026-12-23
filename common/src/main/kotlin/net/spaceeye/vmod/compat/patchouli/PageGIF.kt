@@ -2,7 +2,7 @@ package net.spaceeye.vmod.compat.patchouli
 
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
+import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.resources.ResourceLocation
 import net.spaceeye.vmod.rendering.textures.GIFManager
 import net.spaceeye.vmod.rendering.textures.GIFTexture
@@ -48,7 +48,7 @@ class PageGIF: PageWithText() {
         return
     }
 
-    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, pticks: Float) {
+    override fun render(poseStack: PoseStack, mouseX: Int, mouseY: Int, pticks: Float) {
         //creates new object each frame but PageWithText doesn't have onClose so i have to do this otherwise i can't free texture after player closes page
         if (images.isEmpty()) { return }
         val ref = GIFManager.getTextureFromLocation(images[0])
@@ -56,25 +56,25 @@ class PageGIF: PageWithText() {
         var x = GuiBook.PAGE_WIDTH / 2 - 53
         var y = 7
 
-        graphics.setColor(1f, 1f, 1f, 1f)
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f)
         RenderSystem.enableBlend()
-        graphics.pose().scale(.5f, .5f, .5f)
+        poseStack.scale(.5f, .5f, .5f)
 
         //ptick = delta / ms_per_tick
         //ms_per_tick = 50
         advanceTime(Minecraft.getInstance().deltaFrameTime * 50, ref.it)
-        ref.it.blit(graphics.pose(), currentFrame, x*2+6, y*2+6, 200, 200)
+        ref.it.blit(poseStack, currentFrame, x*2+6, y*2+6, 200, 200)
 
-        graphics.pose().scale(2f, 2f, 2f)
+        poseStack.scale(2f, 2f, 2f)
 
         if (border) {
-            GuiBook.drawFromTexture(graphics, book, x, y, 405, 149, 106, 106)
+            GuiBook.drawFromTexture(poseStack, book, x, y, 405, 149, 106, 106)
         }
         if (title != null && title!!.isNotEmpty()) {
-            parent.drawCenteredStringNoShadow(graphics, i18n(title), GuiBook.PAGE_WIDTH / 2, -3, book.headerColor)
+            parent.drawCenteredStringNoShadow(poseStack, i18n(title), GuiBook.PAGE_WIDTH / 2, -3, book.headerColor)
         }
 
-        super.render(graphics, mouseX, mouseY, pticks)
+        super.render(poseStack, mouseX, mouseY, pticks)
 
         ref.close()
     }

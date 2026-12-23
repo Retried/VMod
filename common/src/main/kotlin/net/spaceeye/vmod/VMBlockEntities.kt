@@ -2,7 +2,6 @@ package net.spaceeye.vmod
 
 import dev.architectury.registry.registries.DeferredRegister
 import dev.architectury.registry.registries.Registrar
-import dev.architectury.registry.registries.RegistrarManager.RegistryProvider
 import dev.architectury.registry.registries.RegistrySupplier
 import net.minecraft.Util
 import net.minecraft.client.renderer.item.ItemProperties
@@ -10,7 +9,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.MappedRegistry
 import net.minecraft.core.Registry
 import net.minecraft.core.WritableRegistry
-import net.minecraft.core.registries.Registries
 import net.minecraft.util.datafix.fixes.References
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes
 import net.minecraft.world.level.block.Block
@@ -20,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.spaceeye.vmod.blockentities.SimpleMessagerBlockEntity
 
 object VMBlockEntities {
-    private val BLOCKENTITIES = DeferredRegister.create(VM.MOD_ID, Registries.BLOCK_ENTITY_TYPE)
+    private val BLOCKENTITIES = DeferredRegister.create(VM.MOD_ID, Registry.BLOCK_ENTITY_TYPE_REGISTRY)
 
     var SIMPLE_MESSAGER = VMBlocks.SIMPLE_MESSAGER makePair ::SimpleMessagerBlockEntity byName "simple_messager"
 

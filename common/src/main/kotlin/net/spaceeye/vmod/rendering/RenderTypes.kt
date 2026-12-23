@@ -17,7 +17,7 @@ data class ShaderState(val name: String, private val builderFn: (RenderType.Comp
         if (type_ != null) return type_!!
 
         val builder = RenderType.CompositeState.builder().setShaderState(stateShard)
-        type_ = RenderType.create(name, RenderTypes.VERTEX_FORMAT, VertexFormat.Mode.QUADS, 256, builderFn(builder))
+        type_ = RenderType.create(name, RenderTypes.VERTEX_FORMAT, VertexFormat.Mode.QUADS, 256, false, false, builderFn(builder))
 
         return type_!!
     }

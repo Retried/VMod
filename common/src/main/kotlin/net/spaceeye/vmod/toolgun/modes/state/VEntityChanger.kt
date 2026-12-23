@@ -261,7 +261,7 @@ class VEntityChanger: ExtendableToolgunMode(), VEntityChangerHUD, VEntityChanger
             { pkt, player -> VMToolgun.server.s2cErrorHappened.sendToClient(player, ServerToolGunState.S2CErrorHappened(
                 YOU_DONT_HAVE_ACCESS_TO_THIS.string, true, true)) }
         ) { pkt, player ->
-            val level = player.level() as ServerLevel
+            val level = player.level as ServerLevel
             val ventity = pkt.ventity
 
             level.shipObjectWorld.loadedShips
@@ -275,7 +275,7 @@ class VEntityChanger: ExtendableToolgunMode(), VEntityChangerHUD, VEntityChanger
             { pkt, player -> VMToolgun.server.s2cErrorHappened.sendToClient(player, ServerToolGunState.S2CErrorHappened(
                 YOU_DONT_HAVE_ACCESS_TO_THIS.string, true, true)) }
             ) { pkt, player ->
-            val level = player.level() as ServerLevel
+            val level = player.level as ServerLevel
             level.removeVEntity(pkt.id)
             s2cRemovedVEntity.sendToClient(player, pkt)
         }

@@ -25,7 +25,6 @@ import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.flag.FeatureFlagSet
 import net.minecraft.world.item.crafting.RecipeManager
 import net.minecraft.world.level.ColorResolver
 import net.minecraft.world.level.Level
@@ -65,10 +64,10 @@ import net.spaceeye.vmod.utils.Ref
 import net.spaceeye.vmod.utils.SchemLightEngine
 import net.spaceeye.vmod.utils.Vector3d
 import net.spaceeye.vmod.utils.getQuatFromDir
+import net.spaceeye.vmod.utils.toMojang
 import org.joml.AxisAngle4d
-import org.joml.Matrix4f
+import com.mojang.math.Matrix4f
 import org.joml.Quaterniond
-import org.joml.Quaternionf
 import org.joml.Vector3i
 import org.valkyrienskies.core.api.ships.Ship
 import org.valkyrienskies.core.api.ships.properties.ShipId
@@ -81,7 +80,7 @@ class FakeLevel(
     flatTagData: List<CompoundTag>,
     val palette: IBlockStatePalette,
 ): Level(
-    null, level.dimension(), level.registryAccess(), level.dimensionTypeRegistration(), Supplier{level.profiler}, true, false, 0L, 0
+    null, level.dimension(), level.dimensionTypeRegistration(), Supplier{level.profiler}, true, false, 0L, 0
 ) {
     val defaultState = Blocks.AIR.defaultBlockState()
     val defaultFluidState = Fluids.EMPTY.defaultFluidState()
@@ -124,8 +123,8 @@ class FakeLevel(
         return data.blocks.get(BlockPos(pos.x shr 4, 0, pos.z shr 4))?.get(BlockPos(pos.x and 15, pos.y, pos.z and 15))?.let { palette.fromId(it.paletteId) }?.fluidState ?: defaultFluidState
     }
 
-    override fun playSeededSound(player: Player?, x: Double, y: Double, z: Double, sound: Holder<SoundEvent?>, source: SoundSource, volume: Float, pitch: Float, seed: Long) {}
-    override fun playSeededSound(player: Player?, entity: Entity, sound: Holder<SoundEvent?>, category: SoundSource, volume: Float, pitch: Float, seed: Long) {}
+    override fun playSeededSound(player: Player?, x: Double, y: Double, z: Double, sound: SoundEvent, source: SoundSource, volume: Float, pitch: Float, seed: Long) {}
+    override fun playSeededSound(player: Player?, entity: Entity, sound: SoundEvent, category: SoundSource, volume: Float, pitch: Float, seed: Long) {}
 
     override fun getLightEngine(): LevelLightEngine? = dummyLightEngine
     override fun getHeight(): Int = 2000000
@@ -139,7 +138,6 @@ class FakeLevel(
     override fun playSound(player: Player?, entity: Entity, event: SoundEvent, category: SoundSource, volume: Float, pitch: Float) {}
     override fun setMapData(mapId: String, data: MapItemSavedData) {}
     override fun registryAccess(): RegistryAccess? { return Minecraft.getInstance().level!!.registryAccess() }
-    override fun enabledFeatures(): FeatureFlagSet? = FeatureFlagSet.of()
     override fun levelEvent(player: Player?, type: Int, pos: BlockPos, data: Int) {}
     override fun gameEvent(event: GameEvent, position: Vec3, context: GameEvent.Context) {}
 
@@ -227,7 +225,7 @@ data class BakedBlockGhost(
 
     fun upload() {
         vertexBuffers = renderedBuffers.mapValues { (_, buf) ->
-            VertexBuffer(VertexBuffer.Usage.STATIC).apply {
+            VertexBuffer().apply {
                 bind(); upload(buf); VertexBuffer.unbind()
             }
         }
@@ -345,11 +343,11 @@ class SchematicRenderer(
             val positions = mutableListOf<BlockPos>()
             chunkData.forEach { x, y, z, _ -> positions.add(BlockPos(x, y, z)) }
 
-            val localMatrix = Matrix4f()
-                .translate(item.relPositionToCenter.x.toFloat(), item.relPositionToCenter.y.toFloat(), item.relPositionToCenter.z.toFloat())
-                .rotate(item.rotation.get(Quaternionf()))
-                .scale(item.shipScale.toFloat())
-                .translate(offset.x.toFloat(), offset.y.toFloat(), offset.z.toFloat())
+            val scale = item.shipScale.toFloat()
+            val localMatrix = Matrix4f.createTranslateMatrix(item.relPositionToCenter.x.toFloat(), item.relPositionToCenter.y.toFloat(), item.relPositionToCenter.z.toFloat())
+            localMatrix.multiply(item.rotation.toMojang())
+            localMatrix.multiply(Matrix4f.createScaleMatrix(scale, scale, scale))
+            localMatrix.multiplyWithTranslation(offset.x.toFloat(), offset.y.toFloat(), offset.z.toFloat())
 
             ships.add(BlockGhostBaker.bake(fake, positions, localMatrix))
         }
@@ -409,7 +407,7 @@ open class SchemRenderer(
             .mul(Quaterniond(AxisAngle4d(rotationAroundNormal, worldNormal.toJomlVector3d())))
             .mul(getQuatFromDir(worldNormal))
             .normalize()
-            .get(Quaternionf())
+            .toMojang()
 
         poseStack.pushPose()
         poseStack.translate(-camera.position.x, -camera.position.y, -camera.position.z)

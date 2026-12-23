@@ -1,20 +1,24 @@
 package net.spaceeye.vmod
 
-import dev.architectury.injectables.annotations.ExpectPlatform
-import net.minecraft.client.gui.GuiGraphics
+import com.mojang.blaze3d.vertex.PoseStack
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 import net.spaceeye.vmod.config.AbstractConfigBuilder
+import net.spaceeye.vmod.forge.ForgeConfigBuilder
 
+// Upstream splits this with @ExpectPlatform. This branch is Forge only, so it can be called directly
 object PlatformUtils {
-    @ExpectPlatform
     @JvmStatic
-    fun getConfigBuilder(name: String): AbstractConfigBuilder = throw AssertionError()
+    fun getConfigBuilder(name: String): AbstractConfigBuilder = ForgeConfigBuilder(name)
 
-    @ExpectPlatform
     @JvmStatic
-    fun initScreen(screen: Screen) { throw AssertionError() }
+    fun initScreen(screen: Screen) {
+        val minecraft = Minecraft.getInstance()
+        screen.init(minecraft, minecraft.window.guiScaledWidth, minecraft.window.guiScaledHeight)
+    }
 
-    @ExpectPlatform
     @JvmStatic
-    fun renderScreen(screen: Screen, stack: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) { throw AssertionError() }
+    fun renderScreen(screen: Screen, stack: PoseStack, mouseX: Int, mouseY: Int, delta: Float) {
+        screen.render(stack, mouseX, mouseY, delta)
+    }
 }

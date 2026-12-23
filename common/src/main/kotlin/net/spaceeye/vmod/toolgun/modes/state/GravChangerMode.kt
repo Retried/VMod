@@ -103,7 +103,7 @@ class GravChangerMode: ExtendableToolgunMode(), GravChangerHUD, GravChangerGUI {
             val result = if (!pkt.alsoTouching) {
                 traverseGetConnectedShips(pkt.shipId).traversedShipIds
             } else {
-                traverseGetAllTouchingShips(player.serverLevel(), pkt.shipId)
+                traverseGetAllTouchingShips(player.getLevel(), pkt.shipId)
             }
             s2cQueryResponse.sendToClient(player, S2CQueryResponse(result.toLongArray()))
         }

@@ -3,7 +3,7 @@ package net.spaceeye.vmod.events
 import dev.architectury.event.events.client.ClientTickEvent
 import dev.architectury.event.events.common.TickEvent
 import dev.architectury.utils.EnvExecutor
-import net.fabricmc.api.EnvType
+import dev.architectury.utils.Env
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.server.MinecraftServer
@@ -17,7 +17,7 @@ object PersistentEvents {
         TickEvent.SERVER_PRE.register { serverOnTick.emit(ServerOnTick(it)) }
         TickEvent.SERVER_POST.register { serverAfterTick.emit(ServerOnTick(it)) }
 
-        EnvExecutor.runInEnv(EnvType.CLIENT) { Runnable {
+        EnvExecutor.runInEnv(Env.CLIENT) { Runnable {
             ClientTickEvent.CLIENT_PRE.register {
                 clientOnTick.emit(ClientOnTick(it))
             }

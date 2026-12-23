@@ -18,6 +18,7 @@ import net.spaceeye.vmod.rendering.RenderingUtils
 import net.spaceeye.vmod.utils.RaycastFunctions
 import net.spaceeye.vmod.utils.Vector3d
 import net.spaceeye.vmod.utils.vs.*
+import org.valkyrienskies.core.api.ships.ClientShip
 import org.valkyrienskies.core.api.ships.Ship
 import org.valkyrienskies.core.api.ships.properties.ShipId
 import org.valkyrienskies.mod.common.shipObjectWorld
@@ -69,7 +70,7 @@ class PhysgunRayRenderer: BaseRenderer(), TimedRenderer, PositionDependentRender
         val selfPlayer = Minecraft.getInstance().player
         val player = Minecraft.getInstance().level!!.getPlayerByUUID(player) ?: return
 
-        val level = player.level() as ClientLevel
+        val level = player.level as ClientLevel
 
         val inFirstPerson = player.uuid == selfPlayer?.uuid && !camera.isDetached
 
@@ -99,8 +100,8 @@ class PhysgunRayRenderer: BaseRenderer(), TimedRenderer, PositionDependentRender
         val point2 = if (shipId == -1L) {
             raycastPos
         } else {
-            level.shipObjectWorld.allBodies.getById(shipId)?.let {
-                Vector3d(it.renderTransform.toWorld.transformPosition(hitPosInShipyard.toJomlVector3d()))
+            level.shipObjectWorld.allShips.getById(shipId)?.let {
+                Vector3d((it as ClientShip).renderTransform.toWorld.transformPosition(hitPosInShipyard.toJomlVector3d()))
             } ?: return
         }
 

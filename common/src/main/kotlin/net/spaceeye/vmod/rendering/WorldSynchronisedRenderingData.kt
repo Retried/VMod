@@ -59,7 +59,7 @@ class ServerWorldSynchronisedRenderingData: SynchronisedDataTransmitter<BaseRend
         PersistentEvents.serverOnTick.on { (server), _ ->
             val viewDistance = server.playerList.viewDistance
             for (player in server.playerList.players) {
-                val level = player.serverLevel()
+                val level = player.getLevel()
                 val playerDimension = level.dimensionId
                 val curCPos = player.blockPosition().toChunkPos()
 

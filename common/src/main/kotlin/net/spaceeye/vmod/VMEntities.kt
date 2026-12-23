@@ -3,9 +3,9 @@ package net.spaceeye.vmod
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry
 import dev.architectury.registry.registries.DeferredRegister
 import dev.architectury.registry.registries.RegistrySupplier
-import net.minecraft.core.registries.Registries
+import net.minecraft.core.Registry
 import dev.architectury.utils.EnvExecutor
-import net.fabricmc.api.EnvType
+import dev.architectury.utils.Env
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level
 import org.valkyrienskies.mod.client.EmptyRenderer
 
 object VMEntities {
-    val ENTITIES: DeferredRegister<EntityType<*>> = DeferredRegister.create(VM.MOD_ID, Registries.ENTITY_TYPE)
+    val ENTITIES: DeferredRegister<EntityType<*>> = DeferredRegister.create(VM.MOD_ID, Registry.ENTITY_TYPE_REGISTRY)
 
     private infix fun <T: Entity>String.withType(entityConstructor: (type: EntityType<T>, level: Level) -> T): RegistrySupplier<EntityType<T>> {
         return ENTITIES.register(this) {
@@ -29,7 +29,7 @@ object VMEntities {
     fun register() {
         ENTITIES.register()
 
-        EnvExecutor.runInEnv(EnvType.CLIENT) {
+        EnvExecutor.runInEnv(Env.CLIENT) {
             Runnable {
 //                EntityRendererRegistry.register({ PHYS_ROPE_COMPONENT.get() }) { context ->
 //                    EmptyRenderer(context)

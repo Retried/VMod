@@ -5,5 +5,5 @@
   "use_resource_pack": true,
   "version": 0,
   "show_progress": false,
-  "creative_tab": "the_vmod:vmod_tab"
+  "creative_tab": "the_vmod.vmod_tab"
 }

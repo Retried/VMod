@@ -33,7 +33,7 @@ object PhysRaycastingScheduler: ServerClosable() {
             val distance = VMConfig.SERVER.TOOLGUN.MAX_RAYCAST_DISTANCE
 
             server.playerList.players.forEach { player ->
-                val (lock, dimensionMap) = jobs.getOrPut(player.serverLevel().dimensionId) { writeLock.withLock { Pair(ReentrantLock(), mutableMapOf()) } }
+                val (lock, dimensionMap) = jobs.getOrPut(player.getLevel().dimensionId) { writeLock.withLock { Pair(ReentrantLock(), mutableMapOf()) } }
 
                 val item = player.mainHandItem.item
                 //TODO

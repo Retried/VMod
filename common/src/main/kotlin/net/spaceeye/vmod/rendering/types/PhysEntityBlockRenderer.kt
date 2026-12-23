@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LightTexture
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.texture.OverlayTexture
-import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.Registry
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtUtils
 import net.minecraft.network.FriendlyByteBuf
@@ -19,6 +19,7 @@ import net.spaceeye.vmod.reflectable.ByteSerializableItem.get
 import net.spaceeye.vmod.reflectable.ReflectableObject
 import net.spaceeye.vmod.rendering.RenderingStuff
 import net.spaceeye.vmod.utils.Vector3d
+import net.spaceeye.vmod.utils.toMojang
 import org.valkyrienskies.core.api.ships.Ship
 import org.valkyrienskies.core.api.ships.properties.ShipId
 import org.valkyrienskies.core.impl.game.ships.ShipObjectClientWorld
@@ -53,12 +54,11 @@ class PhysEntityBlockRenderer(): BlockRenderer(), ReflectableObject {
     override fun renderBlockData(poseStack: PoseStack, camera: Camera, buffer: MultiBufferSource, timestamp: Long) = with(data) {
         val level = Minecraft.getInstance().level!!
 
-        val body = (level.shipObjectWorld as ShipObjectClientWorld).getClientBody(shipId) ?: return
-        val lookup = BuiltInRegistries.BLOCK.asLookup()
-        state = stateTag.let { try { NbtUtils.readBlockState(lookup, it) } catch (e: Exception) { null } } ?: return@with
+        val entity = (level.shipObjectWorld as ShipObjectClientWorld).physicsEntities[shipId] ?: return
+        state = stateTag.let { try { NbtUtils.readBlockState(it) } catch (e: Exception) { null } } ?: return@with
 
-        val pos = body.renderTransform.position
-        val rot = body.renderTransform.rotation
+        val pos = entity.renderTransform.position
+        val rot = entity.renderTransform.rotation
 
         val light = if (fullbright) LightTexture.FULL_BRIGHT else Vector3d(pos).toBlockPos().let { LightTexture.pack(level.getBrightness(LightLayer.BLOCK, it), level.getBrightness(LightLayer.SKY, it)) }
         val combinedOverlayIn = OverlayTexture.NO_OVERLAY
@@ -67,9 +67,8 @@ class PhysEntityBlockRenderer(): BlockRenderer(), ReflectableObject {
 
         poseStack.translate(-camera.position.x, -camera.position.y, -camera.position.z)
         poseStack.translate(pos.x(), pos.y(), pos.z())
-        poseStack.mulPose(rot.toFloat())
-        val offset = 0.25
-        poseStack.translate(-0.5 + offset, -0.5 + offset, -0.5 + offset)
+        poseStack.mulPose(rot.toMojang())
+        poseStack.translate(-0.5, -0.5, -0.5)
 
         RenderingStuff.renderSingleBlock(state!!, poseStack, buffer, light, combinedOverlayIn, color)
 

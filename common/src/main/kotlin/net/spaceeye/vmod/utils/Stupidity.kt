@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.SectionPos
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.Tag
-import net.minecraft.util.AbortableIterationConsumer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.ChunkPos
@@ -20,7 +19,6 @@ import net.minecraft.world.level.chunk.ChunkSource
 import net.minecraft.world.level.chunk.ChunkStatus
 import net.minecraft.world.level.chunk.DataLayer
 import net.minecraft.world.level.chunk.LevelChunk
-import net.minecraft.world.level.chunk.LightChunk
 import net.minecraft.world.level.chunk.LightChunkGetter
 import net.minecraft.world.level.entity.EntityAccess
 import net.minecraft.world.level.entity.EntityTypeTest
@@ -41,7 +39,7 @@ import java.util.function.Function
 import java.util.stream.Stream
 
 class SchemLightEngine(): LevelLightEngine(object : LightChunkGetter {
-    override fun getChunkForLighting(chunkX: Int, chunkZ: Int): LightChunk? = null
+    override fun getChunkForLighting(chunkX: Int, chunkZ: Int): BlockGetter? = null
     override fun getLevel(): BlockGetter? = null
 }, false, false) {
     class SchemLayerListener(): LayerLightEventListener {
@@ -50,10 +48,10 @@ class SchemLightEngine(): LevelLightEngine(object : LightChunkGetter {
         override fun getDataLayerData(sectionPos: SectionPos): DataLayer? = null
         override fun checkBlock(pos: BlockPos) {}
         override fun hasLightWork(): Boolean = false
-        override fun runLightUpdates(): Int = 0
+        override fun runUpdates(pos: Int, isQueueEmpty: Boolean, updateBlockLight: Boolean): Int = 0
+        override fun onBlockEmissionIncrease(pos: BlockPos, emissionLevel: Int) {}
         override fun updateSectionStatus(pos: SectionPos, isQueueEmpty: Boolean) {}
-        override fun setLightEnabled(chunkPos: ChunkPos, lightEnabled: Boolean) {}
-        override fun propagateLightSources(chunkPos: ChunkPos) {}
+        override fun enableLightSources(chunkPos: ChunkPos, lightEnabled: Boolean) {}
     }
     val layerListener = SchemLayerListener()
 
@@ -74,9 +72,9 @@ class DummyLevelEntityGetter<T: EntityAccess?>(): LevelEntityGetter<T> {
     override fun get(id: Int): T? = null
     override fun get(uuid: UUID): T? = null
     override fun getAll(): Iterable<T?>? = listOf()
-    override fun <U : T?> get(test: EntityTypeTest<T?, U?>, consumer: AbortableIterationConsumer<U?>) {}
+    override fun <U : T?> get(test: EntityTypeTest<T?, U?>, consumer: Consumer<U?>) {}
     override fun get(boundingBox: AABB, consumer: Consumer<T?>) {}
-    override fun <U : T?> get(test: EntityTypeTest<T?, U?>, bounds: AABB, consumer: AbortableIterationConsumer<U?>) {}
+    override fun <U : T?> get(test: EntityTypeTest<T?, U?>, bounds: AABB, consumer: Consumer<U?>) {}
 }
 
 class FakeTickContainer<T>(): TickContainerAccess<T>, SerializableTickContainer<T> {

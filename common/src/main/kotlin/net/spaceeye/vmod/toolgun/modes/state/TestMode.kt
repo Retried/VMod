@@ -50,13 +50,6 @@ class TestMode: ExtendableToolgunMode() {
 //        ), level.dimensionId)
 //        DimensionParametersResolver.dimensionMap
 
-        val bodies = level.shipObjectWorld.allBodies.toList()
-        val ships = level.allShips.map { it.id }.toSet()
-        for (body in bodies) {
-            if (ships.contains(body.id)) continue
-            level.shipObjectWorld.deleteBody(body)
-        }
-
         val ship = raycastResult.ship as? ServerShip ?: return
         val lship = level.shipObjectWorld.loadedShips.getById(ship.id)
 

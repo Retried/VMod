@@ -5,7 +5,7 @@ import dev.architectury.event.events.client.ClientTickEvent
 import dev.architectury.event.events.common.LifecycleEvent
 import dev.architectury.event.events.common.TickEvent
 import dev.architectury.utils.EnvExecutor
-import net.fabricmc.api.EnvType
+import dev.architectury.utils.Env
 import net.minecraft.client.Minecraft
 import net.minecraft.server.MinecraftServer
 import net.spaceeye.vmod.utils.SafeEventEmitter
@@ -15,7 +15,7 @@ object SessionEvents {
         TickEvent.SERVER_PRE.register { serverOnTick.emit(ServerOnTick(it)) }
         TickEvent.SERVER_POST.register { serverAfterTick.emit(ServerOnTick(it)) }
 
-        EnvExecutor.runInEnv(EnvType.CLIENT) { Runnable {
+        EnvExecutor.runInEnv(Env.CLIENT) { Runnable {
             ClientTickEvent.CLIENT_PRE.register {
                 clientOnTick.emit(ClientOnTick(it))
             }
@@ -25,7 +25,7 @@ object SessionEvents {
             serverOnTick.clear()
             serverAfterTick.clear()
         }
-        EnvExecutor.runInEnv(EnvType.CLIENT) { Runnable {
+        EnvExecutor.runInEnv(Env.CLIENT) { Runnable {
             ClientLifecycleEvent.CLIENT_STARTED.register {
                 clientOnTick.clear()
             }

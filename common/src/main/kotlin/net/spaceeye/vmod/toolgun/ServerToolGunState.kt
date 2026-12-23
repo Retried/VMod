@@ -93,7 +93,7 @@ open class ServerToolGunState(var instance: ToolgunInstance): ServerClosable() {
         val stack = playersVEntitiesStack[player.uuid] ?: return@regC2S
         var item: VEntityId = stack.removeLastOrNull() ?: return@regC2S
 
-        val level = player.serverLevel() as ServerLevel
+        val level = player.getLevel() as ServerLevel
 
         SessionEvents.serverOnTick.on {
                 _, unsubscribe ->

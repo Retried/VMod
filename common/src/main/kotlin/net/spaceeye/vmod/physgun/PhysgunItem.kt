@@ -3,13 +3,13 @@ package net.spaceeye.vmod.physgun
 import dev.architectury.event.EventResult
 import dev.architectury.event.events.client.ClientRawInputEvent
 import dev.architectury.utils.EnvExecutor
-import net.fabricmc.api.EnvType
+import dev.architectury.utils.Env
 import net.minecraft.client.Minecraft
 import net.minecraft.world.item.Item
 import net.spaceeye.vmod.VMItems
 import net.spaceeye.vmod.events.PersistentEvents
 
-class PhysgunItem: Item(Properties().`arch$tab`(VMItems.TAB).stacksTo(1)) {
+class PhysgunItem: Item(Properties().tab(VMItems.TAB).stacksTo(1)) {
     companion object {
         @JvmStatic
         fun playerIsUsingPhysgun(): Boolean {
@@ -35,7 +35,7 @@ class PhysgunItem: Item(Properties().`arch$tab`(VMItems.TAB).stacksTo(1)) {
                 return@on ClientPhysgunState.handleMouseMovement(pos.x, pos.y)
             }
 
-            EnvExecutor.runInEnv(EnvType.CLIENT) { Runnable{
+            EnvExecutor.runInEnv(Env.CLIENT) { Runnable{
                 ClientRawInputEvent.MOUSE_CLICKED_PRE.register {
                         client, button, action, mods ->
                     if (!playerIsUsingPhysgun()) {return@register EventResult.pass()}

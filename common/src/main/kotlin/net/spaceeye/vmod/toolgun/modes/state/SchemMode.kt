@@ -310,7 +310,7 @@ class SchemMode: ExtendableToolgunMode(), SchemGUI, SchemHUD {
             null
         } ?: return
         val schem = VModShipSchematicV2()
-        schem.makeFrom(player.level() as ServerLevel, player, player.uuid, serverCaughtShip) {
+        schem.makeFrom(player.level as ServerLevel, player, player.uuid, serverCaughtShip) {
             PlayerSchematics.schematics[player.uuid] = schem
             SchemNetworking.s2cSendSchem.sendToClient(player, EmptyPacket())
         }

@@ -1,7 +1,6 @@
 package net.spaceeye.vmod.schematic
 
-import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.core.registries.Registries
+import net.minecraft.core.Registry
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceKey
@@ -65,14 +64,13 @@ class VModShipSchematicV2(): IShipSchematic, IShipSchematicDataV1, SchemSerializ
 
 fun parseList(data: String): Set<Block> {
     if (data.isEmpty()) return emptySet()
-    val lookup = BuiltInRegistries.BLOCK.asLookup()!!
 
     return data
         .split(",")
         .map { it.trimStart().trimEnd() }
         .mapNotNull {
             try {
-                lookup.get(ResourceKey.create(Registries.BLOCK, ResourceLocation(it))).get().value()
+                Registry.BLOCK.getOptional(ResourceLocation(it)).get()
             } catch (e: Exception) {
                 WLOG("Unknown resource location $it")
                 null;
