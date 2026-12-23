@@ -48,11 +48,11 @@ jobs:
             echo "::error::Expected one mod jar, found ${#jars[@]}: ${jars[*]}"
             exit 1
           fi
-          version=$(unzip -p "${jars[0]}" META-INF/mods.toml | sed -n 's/^version *= *"\(.*\)"/\1/p' | head -1)
+          version=$(unzip -p "${jars[0]}" META-INF/mods.toml | sed -n 's/^version *= *"\([^"]*\)".*/\1/p' | head -1)
           minecraft=$(sed -n 's/^minecraft_version=//p' gradle.properties)
           forge=$(sed -n 's/^forge_version=.*-//p' gradle.properties)
           vs2=$(sed -n 's/^vs2_version=//p' gradle.properties)
-          if [[ ! "$version" =~ ^[0-9] ]]; then
+          if [[ ! "$version" =~ ^[0-9][0-9A-Za-z.+-]*$ ]]; then
             echo "::error::Could not read the version from mods.toml: '$version'"
             exit 1
           fi
