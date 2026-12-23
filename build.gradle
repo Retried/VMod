@@ -9,7 +9,16 @@ architectury {
     minecraft = rootProject.minecraft_version
 }
 
+// Same scheme as our VS2 builds, so that every commit gets its own version and release
+def git = providers.exec {
+    commandLine("git", "rev-parse", "HEAD")
+    workingDir(rootDir)
+    ignoreExitValue = true
+}
+def gitRevision = git.standardOutput.asText.get().trim()
+def modVersion = gitRevision ? "${rootProject.mod_version}+${gitRevision.substring(0, 10)}" : rootProject.mod_version
+
 allprojects {
-    version = rootProject.mod_version
+    version = modVersion
     group = rootProject.maven_group
 }
